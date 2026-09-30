@@ -47,13 +47,15 @@ public class TurbineWeapon : WeaponController
 
         float damageMult = 1f;
         float durationMult = 1f;
+        float areaMult = 1f;
 
         if (StatusManager.instance != null)
         {
             damageMult += StatusManager.instance.GetDamageBonus();
             durationMult += StatusManager.instance.GetDurationBonus();
+            areaMult += StatusManager.instance.GetAreaBonus();
         }
-
+        currentFire.transform.localScale = Vector3.one * areaMult;
         // A vulnerabilidade pode ser fixa ou aumentar um pouco com o dano
         // Aqui estou fazendo ela escalar levemente com o danoMult
         float finalVulnerability = baseVulnerability + (damageMult - 1f) * 0.5f;

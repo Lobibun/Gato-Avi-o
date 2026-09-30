@@ -7,8 +7,9 @@ public class ArrowWeapon : WeaponController
 
     protected override void Attack()
     {
-        base.Attack(); 
+        base.Attack();
 
+        int amountBonus = 0;
         float damageMult = 1f;
         float areaMult = 1f;
         float speedMult = 1f;
@@ -16,6 +17,7 @@ public class ArrowWeapon : WeaponController
 
         if (StatusManager.instance != null)
         {
+            amountBonus = StatusManager.instance.GetProjectileAmountBonus();
             damageMult += StatusManager.instance.GetDamageBonus();
             areaMult += StatusManager.instance.GetAreaBonus();
             speedMult += StatusManager.instance.GetProjectileSpeedBonus();
@@ -25,10 +27,14 @@ public class ArrowWeapon : WeaponController
         float finalDamage = currentDamage * damageMult;
         float finalSpeed = currentSpeed * speedMult;
         float finalLifeTime = currentDuration * durationMult;
+        int totalArrows = currentCount + amountBonus;
 
-        Debug.Log($"[TESTE DE STATUS] A Flecha vai durar: {finalLifeTime} segundos! (Tempo Base do Nível: {currentDuration} * Multiplicador do Jogador: {durationMult})");
+        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
 
-        if (arrowPrefab != null)
+
+        if (arrowPrefab != null) return;
+
+        for (int i = 0; i < totalArrows; i++)
         {
             GameObject arrowObj = Instantiate(arrowPrefab, transform.position, Quaternion.identity);
             
@@ -45,13 +51,12 @@ public class ArrowWeapon : WeaponController
             {
                 Vector2 targetDir = Vector2.right; 
                 
-                GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
                 if (enemies.Length > 0)
                 {
                     GameObject randomEnemy = enemies[Random.Range(0, enemies.Length)];
                     targetDir = (randomEnemy.transform.position - transform.position).normalized;
                 }
-                
+
                 script.Setup(targetDir, finalDamage, finalSpeed, finalLifeTime);
             }
         }
